@@ -648,6 +648,7 @@ UPTR find_input()
     return start;
 }
 
+DWORD WINAPI hook_input_later(void* arg); // (below: the input hook, after other mods had their turn)
 DWORD WINAPI init_thread(LPVOID)
 {
     wchar_t buf[MAX_PATH];
@@ -655,7 +656,7 @@ DWORD WINAPI init_thread(LPVOID)
     std::wstring path = buf;
     path.resize(path.find_last_of(L"/\\") + 1);
     logx::open((path + L"MouseWindowFixes.log").c_str());
-    LOG("Mouse & Window Fixes 1.0.1 started");
+    LOG("Mouse & Window Fixes 1.0.2 started");
     g_exe = reinterpret_cast<const std::uint8_t*>(GetModuleHandleW(nullptr));
     if (MH_Initialize() != MH_OK) {
         LOG("MinHook failed: inactive");
@@ -681,14 +682,43 @@ DWORD WINAPI init_thread(LPVOID)
                 MH_CreateHook(reinterpret_cast<void*>(f), &switch_hook, reinterpret_cast<void**>(&g_switch_orig)) != MH_OK)
                 LOG("the cursor switch hook failed: the cursor after Alt+Tab on the title is off");
         }
-        if (UPTR f = find_input())
-            if (MH_CreateHook(reinterpret_cast<void*>(f), &input_hook, reinterpret_cast<void**>(&g_input_orig)) != MH_OK)
-                LOG("the input hook failed: the camera fix in gameplay is off");
+        // (found now, while its first bytes are the game's; hooked from a thread that lets other mods go first)
+        if (UPTR f = find_input()) CloseHandle(CreateThread(nullptr, 0, &hook_input_later, reinterpret_cast<void*>(f), 0, nullptr));
     }
     patch_zoom();
     ok &= MH_EnableHook(MH_ALL_HOOKS) == MH_OK;
     LOG("hooks: %s", ok ? "in" : "FAILED (inactive)");
     EnumWindows(&wrap_existing, 0); // (a window made before the hooks went in)
+    return 0;
+}
+
+// The input function is shared: Private Storage Master hooks it too ("ModeSwitch") and won't hook over another mod's
+// jump at its start - it then turns its storage keys off (2026-11-08, a player's report). So ours waits: if that mod is
+// loaded, until its hook is in (the function's first bytes change), then goes on top (MinHook chains over a leading jump);
+// if it never hooks, after a minute anyway. Without that mod, after it had 3 s to load (the ASIs load alphabetically).
+DWORD WINAPI hook_input_later(void* arg)
+{
+    const UPTR f = reinterpret_cast<UPTR>(arg);
+    std::uint8_t start[16];
+    std::memcpy(start, reinterpret_cast<const void*>(f), sizeof start);
+    bool other = false;
+    for (int i = 0; i < 30 && !other; ++i) {
+        other = GetModuleHandleW(L"PrivateStorageMaster.asi") != nullptr;
+        if (!other) Sleep(100);
+    }
+    if (other) {
+        LOG("Private Storage Master is loaded: the input hook waits for its hook to go in first");
+        int waited = 0;
+        while (waited < 60000 && std::memcmp(start, reinterpret_cast<const void*>(f), sizeof start) == 0) Sleep(100), waited += 100;
+        if (waited < 60000) LOG("its hook is in (after %d ms): ours goes on top", waited);
+        else LOG("it didn't hook within %d ms: ours goes in now", waited);
+    }
+    if (MH_CreateHook(reinterpret_cast<void*>(f), &input_hook, reinterpret_cast<void**>(&g_input_orig)) != MH_OK ||
+        MH_EnableHook(reinterpret_cast<void*>(f)) != MH_OK) {
+        LOG("the input hook failed: the camera fix in gameplay is off");
+        return 0;
+    }
+    LOG("the input hook is in");
     return 0;
 }
 

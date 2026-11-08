@@ -21,6 +21,11 @@ the searches fails after an update, only that fix switches off; the log says whi
 Needs an ASI loader (DMM installs one). Put `MouseWindowFixes.asi` in the game's `bin64` folder, or add it to DMM.
 The log is `MouseWindowFixes.log` next to it.
 
+## Compatibility
+
+- **Private Storage Master:** works together since 1.0.2. Both mods hook the same game function and Private Storage
+  Master won't hook over another mod, so Mouse & Window Fixes waits for its hook and goes on top of it.
+
 ## Build
 
 Visual Studio 2022, then `build.cmd` (CMake fetches MinHook 1.3.4). Output: `build\MouseWindowFixes.asi`.

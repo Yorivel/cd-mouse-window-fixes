@@ -1,0 +1,3 @@
+- Compatibility with Private Storage Master: its storage keys work alongside this mod. Both hook the same game function, and Private Storage Master won't hook over another mod (it turned its storage keys off). Mouse & Window Fixes now lets it hook first and goes on top of it.
+- Technical: the gameplay camera fix's hook goes in from a thread: with Private Storage Master loaded, once its hook is in (or after a minute); without it, after 3 s. The log says which.
+- Tested on: Crimson Desert 1.0.0.3576 with DMM 4.8.0.

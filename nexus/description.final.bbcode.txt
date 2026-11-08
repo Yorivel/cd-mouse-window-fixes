@@ -50,6 +50,8 @@ MouseWindowFixes.log, next to the file, lists what was found at start and which 
 Released under the MIT licence, which covers the mod's own work, not the game's content.
 
 Tested on Crimson Desert 1.0.0.3576 in borderless mode at 2560x1440.
+
+Works together with [b]Private Storage Master[/b] since 1.0.2 (both hook the same game function; this mod now lets it go first).
 [/spoiler]
 
 [img]https://raw.githubusercontent.com/Yorivel/cd-mouse-window-fixes/main/nexus/out/sep_credits.png[/img]
