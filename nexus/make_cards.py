@@ -5,7 +5,7 @@ import importlib.util, os, re, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OM_LOGO = r'F:\MyProjects\CDInventory\nexus\make_logo.py'
+OM_LOGO = r'F:\MyProjects\CrimsonDesert\CDInventory\nexus\make_logo.py'
 
 spec = importlib.util.spec_from_file_location('om_logo', OM_LOGO)
 om = importlib.util.module_from_spec(spec)

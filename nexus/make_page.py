@@ -7,7 +7,7 @@ import importlib.util, os
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OM_ART = r'F:\MyProjects\CDInventory\nexus\make_nexus_art.py'
+OM_ART = r'F:\MyProjects\CrimsonDesert\CDInventory\nexus\make_nexus_art.py'
 
 spec = importlib.util.spec_from_file_location('om_art', OM_ART)
 art = importlib.util.module_from_spec(spec)
